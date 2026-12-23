@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#081426">
+  <meta name="description" content="Dax Browser — search the web with Dax AI built in.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <title>Dax Browser</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Dax Browser home"><span class="brand-mark">D</span><span>DAX <small>BROWSER</small></span></a>
+    <button id="themeBtn" class="icon-btn" aria-label="Toggle theme">◐</button>
+  </header>
+
+  <main>
+    <section id="homeView" class="home-view">
+      <div class="hero">
+        <div class="orb">D</div>
+        <p class="eyebrow">YOUR WEB, UPGRADED</p>
+        <h1>Where do you<br><span>want to go?</span></h1>
+        <p class="sub">Search the web or ask Dax to help you find answers.</p>
+      </div>
+
+      <form id="searchForm" class="searchbar">
+        <span class="search-symbol">⌕</span>
+        <input id="addressInput" autocomplete="off" placeholder="Search Google or enter a website" aria-label="Search or enter website">
+        <button type="submit" aria-label="Search">➜</button>
+      </form>
+
+      <div class="quick-grid">
+        <a href="https://www.google.com" target="_blank" rel="noopener"><b class="quick-icon google">G</b><span>Google</span></a>
+        <a href="https://www.youtube.com" target="_blank" rel="noopener"><b class="quick-icon youtube">▶</b><span>YouTube</span></a>
+        <a href="https://www.wikipedia.org" target="_blank" rel="noopener"><b class="quick-icon wiki">W</b><span>Wikipedia</span></a>
+        <a href="https://www.bing.com" target="_blank" rel="noopener"><b class="quick-icon bing">b</b><span>Bing</span></a>
+      </div>
+
+      <section class="ai-card">
+        <div class="ai-heading"><span class="spark">✦</span><div><strong>Ask Dax</strong><small>Your built-in AI assistant</small></div><span id="aiStatus" class="status-dot" title="Checking AI status"></span></div>
+        <textarea id="aiQuestion" rows="2" placeholder="Ask anything…"></textarea>
+        <div class="ai-footer"><span>Powered by Gemini</span><button id="askBtn" class="primary-btn">Ask Dax <span>↗</span></button></div>
+        <div id="aiAnswer" class="ai-answer" hidden></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Quick access</h2><button id="manageBookmarks" class="text-btn">Bookmarks</button></div>
+        <div id="bookmarkList" class="bookmark-list"><p class="muted">Your saved websites will appear here.</p></div>
+      </section>
+    </section>
+
+    <section id="browserView" class="browser-view" hidden>
+      <div class="browser-toolbar">
+        <button id="backBtn" class="icon-btn" aria-label="Back">←</button>
+        <button id="homeBtn" class="icon-btn" aria-label="Home">⌂</button>
+        <form id="navForm" class="mini-address"><input id="navInput" aria-label="Website address"><button>Go</button></form>
+        <button id="bookmarkBtn" class="icon-btn" aria-label="Bookmark">☆</button>
+        <button id="newTabBtn" class="icon-btn" aria-label="New tab">＋</button>
+      </div>
+      <div class="frame-note">Some websites block display inside other apps. If a page doesn't load, open it in a new browser tab.</div>
+      <iframe id="pageFrame" title="Web page" referrerpolicy="no-referrer"></iframe>
+      <div class="browser-bottom"><span id="pageLabel">New tab</span><button id="openExternal" class="text-btn">Open externally ↗</button></div>
+    </section>
+
+    <section id="bookmarksView" class="utility-view" hidden>
+      <div class="section-head"><h2>Bookmarks</h2><button class="text-btn" id="backHomeFromBookmarks">Done</button></div>
+      <div id="allBookmarks" class="bookmark-list"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button id="navHome" class="nav-item active"><span>⌂</span>Home</button>
+    <button id="navTabs" class="nav-item"><span>▢</span>Tabs <i id="tabCount">1</i></button>
+    <button id="navBookmarks" class="nav-item"><span>☆</span>Saved</button>
+  </nav>
+  <script src="/app.js"></script>
+</body>
+</html>
