@@ -13,3 +13,5 @@
 body.incognito-mode .browser-tab{background:#211c2c;border-color:#69528a}body.incognito-mode .browser-logo span{background:linear-gradient(145deg,#b7a2d8,#65527f)}
 @media(max-width:760px){.browser-view{padding:10px 10px 20px}.browser-toolbar{gap:3px;flex-wrap:wrap;padding:9px 0 12px}.browser-toolbar>button{min-width:31px}.browser-toolbar .incognito-btn{padding:0 9px;font-size:10px}.browser-toolbar .incognito-btn span{display:none}.address-form{order:0;flex-basis:100%;height:45px}.browser-home{padding-top:25px}.browser-logo{font-size:38px}.browser-logo span{width:43px;height:43px;font-size:27px}.site-shortcuts{gap:11px}.browser-tab{min-width:125px}.private-badge{font-size:8px}}
 body.light .browser-tab,body.light .address-form,body.light .home-search,body.light .site-shortcuts b{background:#fff;border-color:#e3d9ef;color:#312640}body.light .address-form input,body.light .home-search input{color:#261d35}
+
+.browser-brand-note{margin-top:28px;color:#9d8bbd;font-size:10px;font-weight:700;letter-spacing:2px;text-align:center}body.light .browser-brand-note{color:#78688f}
