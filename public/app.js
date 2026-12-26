@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const STORE={bookmarks:"daxOperaBookmarks",history:"daxOperaHistory",engine:"daxSearchEngine"};
+const STORE={bookmarks:"daxOperaBookmarks",history:"daxOperaHistory"};
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(f))}catch{return f}};
 let bookmarks=read(STORE.bookmarks,[]),visits=read(STORE.history,[]);
 let tabs=[{title:"Start Page",url:"",kind:"start"}],active=0,privateMode=false,provider="dax",installPrompt=null;
@@ -14,7 +14,7 @@ function renderTabs(){
 function switchTab(i){active=i;renderTabs();const t=tabs[active];$("addressInput").value=t.url;showStage(t.kind==="start"?"start":t.kind==="library"?"library":"empty");}
 function newTab(){tabs.push({title:"Start Page",url:"",kind:"start"});active=tabs.length-1;renderTabs();switchTab(active);$("homeSearchInput").focus()}
 function closeTab(i){if(tabs.length===1){tabs[0]={title:"Start Page",url:"",kind:"start"};active=0}else{tabs.splice(i,1);active=Math.max(0,Math.min(active,tabs.length-1))}switchTab(active)}
-function normalize(raw){const v=raw.trim();if(!v)return"";if(/^https?:\/\//i.test(v))return v;if(/^(localhost|[\w-]+\.)+[a-z]{2,}([/:?#].*)?$/i.test(v)&&!v.includes(" "))return"https://"+v;const engine=$("searchEngine").value||localStorage.getItem(STORE.engine)||"duck";const base=engine==="google"?"https://www.google.com/search?q=":engine==="bing"?"https://www.bing.com/search?q=":"https://duckduckgo.com/?q=";return base+encodeURIComponent(v)}
+function normalize(raw){const v=raw.trim();if(!v)return"";if(/^https?:\/\//i.test(v))return v;if(/^(localhost|[\w-]+\.)+[a-z]{2,}([/:?#].*)?$/i.test(v)&&!v.includes(" "))return"https://"+v;const base="https://duckduckgo.com/?q=";return base+encodeURIComponent(v)}
 function navigate(raw){const url=normalize(raw);if(!url)return;const label=raw.trim().replace(/^https?:\/\//,"").slice(0,32)||"Website";tabs[active]={title:label,url,kind:"site"};renderTabs();$("addressInput").value=url;showStage("empty");if(!privateMode){visits.unshift({title:label,url,at:Date.now()});visits=visits.slice(0,100);save()}window.open(url,"_blank","noopener,noreferrer");toast("Opened in your device browser")}
 $("addressForm").onsubmit=e=>{e.preventDefault();navigate($("addressInput").value)};
 $("homeSearchForm").onsubmit=e=>{e.preventDefault();navigate($("homeSearchInput").value)};
@@ -73,6 +73,6 @@ function updateInstallButtons(){const ready=!!installPrompt;$("installNav").clas
 $("installNav").onclick=install;$("installBtn").onclick=install;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;updateInstallButtons()});
 window.addEventListener("appinstalled",()=>{installPrompt=null;updateInstallButtons();toast("Dax Browser installed.")});
-$("searchEngine").value=localStorage.getItem(STORE.engine)||"duck";$("searchEngine").onchange=e=>localStorage.setItem(STORE.engine,e.target.value);
+
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 renderTabs();showStage("start");
