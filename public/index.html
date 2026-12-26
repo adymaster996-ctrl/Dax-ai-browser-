@@ -2,47 +2,100 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#100d1b"><meta name="description" content="Dax Browser — your web browser">
+<meta name="theme-color" content="#101014"><meta name="description" content="Dax Browser — browse with Dax AI">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css">
 <title>Dax Browser</title>
 </head>
 <body>
-<div class="app-shell">
-<aside class="sidebar" id="sidebar">
- <a class="brand" href="#"><span class="brand-symbol">D</span><span>Dax Browser<small>YOUR WEB SPACE</small></span></a>
- <button class="new-chat" id="newChat"><span>＋</span> New chat</button>
- <div class="side-label">WORKSPACE</div>
- <button class="side-link" data-view="chat"><span>✧</span> AI Chat</button>
- <button class="side-link active" data-view="browser"><span>◎</span> Browser</button>
- <button class="side-link" data-view="tools"><span>▦</span> Tools</button>
- <button class="side-link" data-view="saved"><span>☆</span> Bookmarks</button>
- <button class="side-link" data-view="history"><span>◷</span> History</button>
- <div class="side-label recent-label">RECENT</div><div id="recentChats" class="recent-list"><span class="empty-recent">Your chats will appear here</span></div>
- <div class="sidebar-bottom"><div class="profile"><div class="avatar">D</div><div><b>Dax Browser</b><small>Web browser</small></div><button id="themeBtn" title="Toggle theme">◐</button></div></div>
-</aside>
-<div class="main-area">
-<header class="topbar"><button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button><div class="top-title" id="topTitle">AI Chat</div><div class="top-right"><label class="provider-label" for="aiProvider">AI</label><select id="aiProvider" class="provider-select" aria-label="Choose AI assistant"><option value="dax">Dax</option><option value="gemini">Gemini</option></select><span class="online-dot"></span><span> Ready</span></div></header>
-<main id="mainContent">
-<section id="chatView" class="view chat-view">
- <div class="welcome" id="welcome"><div class="hero-mark">✦</div><div class="eyebrow">YOUR PERSONAL AI</div><h1>What can I help<br><span>you with?</span></h1><p>Ask anything, explore ideas, or get things done with Dax.</p>
- <div class="suggestions"><button data-prompt="Explain something difficult in a simple way."><span>✧</span><b>Explain a topic</b><small>Make learning easier</small></button><button data-prompt="Help me brainstorm creative ideas for a project."><span>✎</span><b>Brainstorm ideas</b><small>Start something new</small></button><button data-prompt="Help me write a clear and polished message."><span>▤</span><b>Write something</b><small>Get words flowing</small></button><button data-prompt="Help me solve a problem step by step."><span>⌘</span><b>Solve a problem</b><small>Think it through</small></button></div>
- </div>
- <div id="messages" class="messages" aria-live="polite"></div>
- <form id="chatForm" class="composer"><textarea id="promptInput" rows="1" placeholder="Message Dax..." aria-label="Message Dax"></textarea><div class="composer-bottom"><span class="composer-hint">Dax can make mistakes. Check important information.</span><button id="sendBtn" type="submit" aria-label="Send message">↑</button></div></form>
- <div class="powered" id="poweredLabel">Dax assistant · Uses the configured Gemini connection</div>
-</section>
-<section id="browserView" class="view browser-view" hidden>
- <div class="browser-tabs"><div class="browser-tab active"><span class="tab-dot"></span><span id="tabName">New tab</span><button id="closeTab" aria-label="Close tab">×</button></div><button class="add-tab" id="newTab" aria-label="New tab">＋</button><span class="private-badge" id="privateBadge" hidden>INCOGNITO</span></div>
- <div class="browser-toolbar"><button id="backBtn" title="Back">←</button><button id="forwardBtn" title="Forward">→</button><button id="reloadBtn" title="Reload">↻</button><form id="addressForm" class="address-form"><span id="addressIcon">⌕</span><input id="addressInput" autocomplete="off" spellcheck="false" placeholder="Search the web or enter a website address"><button type="submit">Go</button></form><button id="saveSiteBtn" class="incognito-btn" title="Save current search or website">☆ <span>Save</span></button><button id="incognitoBtn" class="incognito-btn" aria-pressed="false" title="Toggle private mode">◉ <span>Incognito</span></button></div>
- <div class="browser-home" id="browserHome"><div class="browser-logo"><span>D</span> Dax <em>Browser</em></div><p>Search anything on the web</p><form id="homeSearchForm" class="home-search"><span>⌕</span><input id="homeSearchInput" placeholder="Search the web or type a URL"><button type="submit">Search</button></form><div class="site-shortcuts"><a href="https://www.google.com" target="_blank" rel="noopener"><b>G</b><span>Google</span></a><a href="https://www.youtube.com" target="_blank" rel="noopener"><b>▶</b><span>YouTube</span></a><a href="https://www.wikipedia.org" target="_blank" rel="noopener"><b>W</b><span>Wikipedia</span></a><a href="https://www.bing.com" target="_blank" rel="noopener"><b>B</b><span>Bing</span></a></div><div class="browser-brand-note">DAX BROWSER · YOUR WEB STARTING POINT</div><div class="browser-tip" id="privateNotice" hidden><b>Private mode is on</b><span>Dax Browser won't save searches in its own recent list. Websites, your network provider, and your device browser may still see activity.</span></div><p class="browser-footnote">Search results and websites open in your device's browser.</p></div>
- <div class="browser-empty" id="browserEmpty" hidden><div>◎</div><h2>Tab closed</h2><button id="restoreTab">Open a new tab</button></div>
-</section>
-<section id="savedView" class="view secondary-view" hidden><div class="section-icon">☆</div><h1>Bookmarks</h1><p>Your saved websites, stored on this device.</p><div id="savedList" class="saved-list"></div></section>
-<section id="historyView" class="view secondary-view" hidden><div class="section-icon">◷</div><h1>Recently visited</h1><p>Your recent searches and websites, stored on this device unless private mode is on.</p><div id="historyList" class="saved-list"></div><button id="clearHistory" class="clear-history">Clear history</button></section>
-<section id="toolsView" class="view secondary-view" hidden><div class="section-icon">▦</div><h1>Tools</h1><p>Useful ways to work with Dax.</p><div class="tool-grid"><button data-tool="Summarize this text clearly and list the key points:"><b>▤</b><strong>Summarizer</strong><small>Turn long text into key points</small></button><button data-tool="Help me translate the following text. Detect its language and translate it into English:"><b>文</b><strong>Translator</strong><small>Translate text with Dax</small></button><button data-tool="Help me understand and solve this maths problem step by step:"><b>∑</b><strong>Maths helper</strong><small>Understand a problem</small></button><button data-tool="Help me write, explain, or debug this code:"><b>⌘</b><strong>Code helper</strong><small>Work through code</small></button></div></section>
-</main>
+<div class="browser-app">
+  <aside class="opera-sidebar" id="sidebar">
+    <a class="opera-brand" href="#" aria-label="Dax Browser home"><span class="brand-mark">D</span></a>
+    <button class="rail-btn active" id="homeNav" title="Start page" aria-label="Start page">⌂</button>
+    <button class="rail-btn" id="bookmarksNav" title="Bookmarks" aria-label="Bookmarks">☆</button>
+    <button class="rail-btn" id="historyNav" title="History" aria-label="History">◷</button>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn ai-rail" id="aiToggle" title="Dax AI" aria-label="Open Dax AI">✦</button>
+    <button class="rail-btn" id="installNav" title="Install Dax Browser" aria-label="Install Dax Browser">⇩</button>
+    <button class="rail-btn" id="settingsNav" title="Browser settings" aria-label="Browser settings">⚙</button>
+  </aside>
+
+  <section class="workspace">
+    <header class="tabbar">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="0"><span class="tab-favicon">D</span><span class="tab-title">Start Page</span><span class="tab-close">×</span></button>
+      </div>
+      <button class="new-tab" id="newTab" title="New tab">＋</button>
+      <div class="tabbar-spacer"></div>
+      <button class="top-icon" id="aiTopBtn" title="Dax AI">✦</button>
+      <button class="top-icon" id="mainBrowserBtn" title="Make Dax your main browser">◎</button>
+      <button class="top-icon" id="menuBtn" title="Menu">⋯</button>
+    </header>
+
+    <div class="navigation">
+      <div class="nav-controls">
+        <button id="backBtn" title="Back">←</button><button id="forwardBtn" title="Forward">→</button><button id="reloadBtn" title="Reload">↻</button>
+      </div>
+      <form class="address-wrap" id="addressForm">
+        <span class="secure-icon">⌕</span><input id="addressInput" autocomplete="off" spellcheck="false" placeholder="Search the web or enter address">
+        <button class="address-clear" type="button" id="clearAddress" aria-label="Clear address">×</button>
+        <button class="go-btn" type="submit">Go</button>
+      </form>
+      <button class="nav-action" id="bookmarkCurrent" title="Bookmark this page">☆</button>
+      <button class="nav-action" id="privateBtn" title="Private browsing" aria-pressed="false">◉</button>
+    </div>
+
+    <main class="browser-stage">
+      <section class="start-page" id="startPage">
+        <div class="start-content">
+          <div class="greeting"><span class="greeting-dot"></span> YOUR BROWSER, YOUR SPACE</div>
+          <h1><span class="dax-gradient">Dax</span> Browser</h1>
+          <p class="start-subtitle">A faster way to explore the web.</p>
+          <form class="hero-search" id="homeSearchForm">
+            <span>⌕</span><input id="homeSearchInput" placeholder="Search the web..." autocomplete="off">
+            <select id="searchEngine" aria-label="Search engine"><option value="duck">DuckDuckGo</option><option value="google">Google</option><option value="bing">Bing</option></select>
+            <button type="submit">Search</button>
+          </form>
+          <div class="speed-dial-heading"><span>Speed Dial</span><button id="editSpeedDial">＋ Add shortcut</button></div>
+          <div class="speed-dial" id="speedDial">
+            <a class="speed-tile" href="https://www.google.com" target="_blank" rel="noopener"><span class="tile-icon google">G</span><span>Google</span></a>
+            <a class="speed-tile" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="tile-icon youtube">▶</span><span>YouTube</span></a>
+            <a class="speed-tile" href="https://www.wikipedia.org" target="_blank" rel="noopener"><span class="tile-icon wiki">W</span><span>Wikipedia</span></a>
+            <a class="speed-tile" href="https://www.gmail.com" target="_blank" rel="noopener"><span class="tile-icon gmail">M</span><span>Gmail</span></a>
+            <a class="speed-tile" href="https://www.bing.com" target="_blank" rel="noopener"><span class="tile-icon bing">b</span><span>Bing</span></a>
+            <a class="speed-tile" href="https://www.github.com" target="_blank" rel="noopener"><span class="tile-icon github">⌘</span><span>GitHub</span></a>
+          </div>
+          <div class="start-footer"><span>DA X BROWSER</span><span>Search results and websites open in your device browser.</span></div>
+        </div>
+      </section>
+      <section class="library-page" id="libraryPage" hidden>
+        <div class="library-heading"><div class="library-symbol" id="librarySymbol">☆</div><div><h2 id="libraryTitle">Bookmarks</h2><p id="librarySubtitle">Your saved pages</p></div></div>
+        <div id="libraryItems" class="library-items"></div>
+      </section>
+      <section class="browser-empty" id="emptyPage" hidden><div class="empty-icon">◎</div><h2>This tab is closed</h2><button id="restoreTab">Open a new tab</button></section>
+    </main>
+  </section>
+
+  <aside class="ai-panel" id="aiPanel" aria-label="Dax AI assistant">
+    <div class="ai-panel-head"><div><span class="ai-spark">✦</span><strong>Dax AI</strong><small>Your browser assistant</small></div><button id="closeAI" aria-label="Close assistant">×</button></div>
+    <div class="ai-provider-row"><label for="aiProvider">Assistant</label><select id="aiProvider"><option value="dax">Dax</option><option value="gemini">Gemini</option></select></div>
+    <div class="ai-context">Ask Dax about anything. It cannot automatically read the page you're visiting.</div>
+    <div class="ai-messages" id="aiMessages"><div class="ai-welcome"><span>✦</span><b>What are we exploring?</b><p>Ask a question, get an explanation, or brainstorm an idea.</p></div></div>
+    <form class="ai-composer" id="aiForm"><textarea id="aiPrompt" rows="2" placeholder="Ask Dax anything..."></textarea><button type="submit" id="aiSend">↑</button></form>
+    <div class="ai-disclaimer" id="aiStatus">Uses the Gemini connection configured for this browser.</div>
+  </aside>
 </div>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+    <div class="modal-icon">◎</div><h2 id="modalTitle">Make Dax your main browser</h2>
+    <p id="modalText">Install Dax Browser, then choose it in Android's default browser settings. A website cannot change that setting by itself.</p>
+    <div class="setup-steps"><div><b>1</b><span>Install Dax Browser from this page.</span></div><div><b>2</b><span>Open Android Settings → Apps → Default apps → Browser app.</span></div><div><b>3</b><span>Select Dax Browser if it appears in the list.</span></div></div>
+    <button class="primary-action" id="installBtn">Install Dax Browser</button>
+    <button class="secondary-action" id="closeModalBottom">Maybe later</button>
+    <p class="modal-note">If Dax Browser doesn't appear in Android's browser list, it needs a native Android app version to become a true default browser.</p>
+  </section>
 </div>
-<div class="mobile-scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status"></div>
 <script src="/app.js"></script>
 </body></html>
