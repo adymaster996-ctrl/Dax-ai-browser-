@@ -15,6 +15,7 @@ app.get("/api/status", (_req, res) => {
 
 app.post("/api/ask", async (req, res) => {
   const question = String(req.body?.question || "").trim();
+  const provider = req.body?.provider === "gemini" ? "gemini" : "dax";
   if (!question) return res.status(400).json({ error: "Enter a question first." });
   if (question.length > 8000) return res.status(400).json({ error: "Please keep the question under 8,000 characters." });
   const key = process.env.GEMINI_API_KEY;
@@ -26,7 +27,7 @@ app.post("/api/ask", async (req, res) => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: "You are Dax, the helpful AI assistant built into Dax Browser. Be accurate, clear, safe, and concise. If you are unsure, say so. You cannot see the user's current webpage unless its text is included in their question." }] },
+        systemInstruction: { parts: [{ text: provider === "gemini" ? "You are Gemini, selected by the user inside Dax Browser. Be accurate, clear, safe, and concise. If you are unsure, say so. You cannot see the user's current webpage unless its text is included in their question." : "You are Dax, the helpful AI assistant built into Dax Browser. Be accurate, clear, safe, and concise. If you are unsure, say so. You cannot see the user's current webpage unless its text is included in their question." }] },
         contents: [{ role: "user", parts: [{ text: question }] }],
         generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
       })
