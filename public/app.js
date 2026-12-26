@@ -1,5 +1,7 @@
 const $=id=>document.getElementById(id);
-const STORE={engine:"daxSearchEngine"};
+const STORE={engine:"daxSearchEngine",history:"daxSearchHistory",theme:"daxTheme",performance:"daxPerformanceMode"};
+const readHistory=()=>{try{return JSON.parse(localStorage.getItem(STORE.history)||"[]")}catch{return []}};
+let searchHistory=readHistory();
 let tabs=[{title:"Start Page",url:"",kind:"start"}],active=0,privateMode=false,provider="dax",installPrompt=null;
 const views={start:$("startPage"),empty:$("emptyPage")};
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2800)}
@@ -12,10 +14,14 @@ function switchTab(i){active=i;renderTabs();const t=tabs[active];$("addressInput
 function newTab(){tabs.push({title:"Start Page",url:"",kind:"start"});active=tabs.length-1;renderTabs();switchTab(active);$("homeSearchInput").focus()}
 function closeTab(i){if(tabs.length===1){tabs[0]={title:"Start Page",url:"",kind:"start"};active=0}else{tabs.splice(i,1);active=Math.max(0,Math.min(active,tabs.length-1))}switchTab(active)}
 function normalize(raw){const v=raw.trim();if(!v)return"";if(/^https?:\/\//i.test(v))return v;if(/^(localhost|[\w-]+\.)+[a-z]{2,}([/:?#].*)?$/i.test(v)&&!v.includes(" "))return"https://"+v;const engine=$("searchEngine")?.value||localStorage.getItem(STORE.engine)||"google";const base=engine==="duck"?"https://duckduckgo.com/?q=":engine==="bing"?"https://www.bing.com/search?q=":"https://www.google.com/search?q=";return base+encodeURIComponent(v)}
-function navigate(raw){const url=normalize(raw);if(!url)return;const label=raw.trim().replace(/^https?:\/\//,"").slice(0,32)||"Website";tabs[active]={title:label,url,kind:"site"};renderTabs();$("addressInput").value=url;showStage("empty");window.open(url,"_blank","noopener,noreferrer");toast("Opened in your device browser")}
+function navigate(raw){const url=normalize(raw);if(!url)return;const term=raw.trim();const isSearch=!/^(https?:\\/\\/|localhost|[\\w-]+\\.)/i.test(term);if(isSearch&&!privateMode){searchHistory=searchHistory.filter(x=>x.term.toLowerCase()!==term.toLowerCase());searchHistory.unshift({term,url,at:Date.now()});searchHistory=searchHistory.slice(0,60);localStorage.setItem(STORE.history,JSON.stringify(searchHistory));}hideSearchHistory();const label=term.replace(/^https?:\\/\\//,"").slice(0,32)||"Website";tabs[active]={title:label,url,kind:"site"};renderTabs();$("addressInput").value=url;showStage("empty");window.open(url,"_blank","noopener,noreferrer");toast("Opened in your device browser")}
 $("addressForm").onsubmit=e=>{e.preventDefault();navigate($("addressInput").value)};
 $("homeSearchForm").onsubmit=e=>{e.preventDefault();navigate($("homeSearchInput").value)};
-$("clearAddress").onclick=()=>{$("addressInput").value="";$("addressInput").focus()};
+$("clearAddress").onclick=()=>{$("addressInput").value="";$("addressInput").focus();showSearchHistory("addressInput","addressHistory")};
+function hideSearchHistory(){$("addressHistory").hidden=true;$("homeHistory").hidden=true}
+function showSearchHistory(inputId,boxId){const input=$(inputId),box=$(boxId),q=input.value.trim().toLowerCase();const matches=searchHistory.filter(x=>!q||x.term.toLowerCase().includes(q)).slice(0,8);box.innerHTML="";if(privateMode||!matches.length){box.hidden=true;return}matches.forEach(item=>{const row=document.createElement("div");row.className="history-suggestion";const open=document.createElement("button");open.type="button";open.className="history-term";open.textContent=item.term;open.onclick=()=>{input.value=item.term;hideSearchHistory();navigate(item.term)};const hint=document.createElement("small");hint.textContent="Hold to delete";row.append(open,hint);let timer;const begin=()=>{timer=setTimeout(()=>{if(confirm("Delete this search from history?")){searchHistory=searchHistory.filter(x=>x!==item);localStorage.setItem(STORE.history,JSON.stringify(searchHistory));showSearchHistory(inputId,boxId);toast("Search deleted.")}},650)};const stop=()=>clearTimeout(timer);row.addEventListener("pointerdown",begin);["pointerup","pointerleave","pointercancel"].forEach(ev=>row.addEventListener(ev,stop));row.addEventListener("contextmenu",e=>{e.preventDefault();if(confirm("Delete this search from history?")){searchHistory=searchHistory.filter(x=>x!==item);localStorage.setItem(STORE.history,JSON.stringify(searchHistory));showSearchHistory(inputId,boxId)}});box.append(row)});box.hidden=false}
+[["addressInput","addressHistory"],["homeSearchInput","homeHistory"]].forEach(([inputId,boxId])=>{const input=$(inputId);input.addEventListener("focus",()=>showSearchHistory(inputId,boxId));input.addEventListener("input",()=>showSearchHistory(inputId,boxId));input.addEventListener("keydown",e=>{if(e.key==="Escape")hideSearchHistory()})});
+document.addEventListener("click",e=>{if(!e.target.closest(".address-wrap")&&!e.target.closest(".hero-search"))hideSearchHistory()});
 $("newTab").onclick=newTab;$("restoreTab").onclick=newTab;
 $("backBtn").onclick=()=>toast("Back navigation is handled by the page opened in your device browser.");
 $("forwardBtn").onclick=()=>toast("Forward navigation is handled by the page opened in your device browser.");
@@ -58,8 +64,12 @@ $("offlineToolsToggle").onclick=()=>{$("offlineTools").hidden=!$("offlineTools")
 $("closeOfflineTools").onclick=()=>{$("offlineTools").hidden=true};
 document.querySelectorAll("[data-offline-tool]").forEach(b=>b.onclick=()=>showOfflineTool(b.dataset.offlineTool));
 
-$("mainBrowserBtn").onclick=()=>openDefaultGuide();$("settingsNav").onclick=()=>openDefaultGuide();$("menuBtn").onclick=()=>openDefaultGuide();
-function openDefaultGuide(){$("modalBackdrop").hidden=false}
+$("mainBrowserBtn").onclick=()=>openDefaultGuide();$("settingsNav").onclick=()=>openSettings();$("menuBtn").onclick=()=>openSettings();
+function openDefaultGuide(){$("modalTitle").textContent="Make Dax your main browser";$("installGuideSteps").hidden=false;$("browserSettings").hidden=true;$("installBtn").hidden=false;$("closeModalBottom").hidden=false;$("installGuideNote").hidden=false;$("modalBackdrop").hidden=false}
+function openSettings(){$("modalTitle").textContent="Browser settings";$("installGuideSteps").hidden=true;$("browserSettings").hidden=false;$("installBtn").hidden=true;$("closeModalBottom").hidden=false;$("installGuideNote").hidden=true;$("themeSetting").value=localStorage.getItem(STORE.theme)||"dark";$("performanceSetting").checked=localStorage.getItem(STORE.performance)==="true";$("modalBackdrop").hidden=false}
+$("themeSetting").onchange=e=>{document.body.classList.toggle("light",e.target.value==="light");localStorage.setItem(STORE.theme,e.target.value)};
+$("performanceSetting").onchange=e=>{document.body.classList.toggle("performance-mode",e.target.checked);localStorage.setItem(STORE.performance,String(e.target.checked))};
+$("clearSearchHistory").onclick=()=>{if(!confirm("Clear all saved search history?"))return;searchHistory=[];localStorage.removeItem(STORE.history);hideSearchHistory();toast("Search history cleared.")};
 function closeModal(){$("modalBackdrop").hidden=true}
 $("modalClose").onclick=closeModal;$("closeModalBottom").onclick=closeModal;$("modalBackdrop").onclick=e=>{if(e.target===$("modalBackdrop"))closeModal()};
 function install(){if(installPrompt){installPrompt.prompt();installPrompt.userChoice.then(choice=>{if(choice.outcome==="accepted")toast("Dax Browser installation started.");installPrompt=null;updateInstallButtons()})}else{toast("In Chrome on Android, open ⋮ and choose Install app or Add to Home screen.")}}
@@ -70,4 +80,5 @@ window.addEventListener("appinstalled",()=>{installPrompt=null;updateInstallButt
 
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 $("searchEngine").value=localStorage.getItem(STORE.engine)||"google";$("searchEngine").onchange=e=>localStorage.setItem(STORE.engine,e.target.value);
+document.body.classList.toggle("light",(localStorage.getItem(STORE.theme)||"dark")==="light");document.body.classList.toggle("performance-mode",localStorage.getItem(STORE.performance)==="true");
 renderTabs();showStage("start");
