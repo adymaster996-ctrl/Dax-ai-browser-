@@ -37,6 +37,7 @@
         <span class="secure-icon">⌕</span><input id="addressInput" autocomplete="off" spellcheck="false" placeholder="Search with Dax Search or enter address">
         <button class="address-clear" type="button" id="clearAddress" aria-label="Clear address">×</button>
         <button class="go-btn" type="submit">Go</button>
+        <div class="search-history" id="addressHistory" hidden></div>
       </form>
       <button class="nav-action private-button" id="privateBtn" title="Toggle Incognito session" aria-label="Toggle Incognito session" aria-pressed="false">◉</button>
     </div>
@@ -51,6 +52,7 @@
             <span>⌕</span><input id="homeSearchInput" placeholder="Search the web with Dax Search..." autocomplete="off">
             <select id="searchEngine" aria-label="Search engine"><option value="google">Google</option><option value="duck">DuckDuckGo</option><option value="bing">Bing</option></select>
             <button type="submit">Search</button>
+            <div class="search-history home-history" id="homeHistory" hidden></div>
           </form>
           <div class="speed-dial-heading"><span>Speed Dial</span><button id="editSpeedDial">＋ Add shortcut</button></div>
           <div class="speed-dial" id="speedDial">
@@ -85,10 +87,10 @@
     <button class="modal-close" id="modalClose" aria-label="Close">×</button>
     <div class="modal-icon">◎</div><h2 id="modalTitle">Make Dax your main browser</h2>
     <p id="modalText">Install Dax Browser, then choose it in Android's default browser settings. A website cannot change that setting by itself.</p>
-    <div class="setup-steps"><div><b>1</b><span>Install Dax Browser from this page.</span></div><div><b>2</b><span>Open Android Settings → Apps → Default apps → Browser app.</span></div><div><b>3</b><span>Select Dax Browser if it appears in the list.</span></div></div>
+    <div class="setup-steps" id="installGuideSteps"><div><b>1</b><span>Install Dax Browser from this page.</span></div><div><b>2</b><span>Open Android Settings → Apps → Default apps → Browser app.</span></div><div><b>3</b><span>Select Dax Browser if it appears in the list.</span></div></div><div class="browser-settings" id="browserSettings" hidden><label>Appearance <select id="themeSetting"><option value="dark">Dark</option><option value="light">Light</option></select></label><label class="setting-check"><input type="checkbox" id="performanceSetting"> Performance mode <small>Reduce animations and visual effects to keep the browser lighter.</small></label><button type="button" class="secondary-action" id="clearSearchHistory">Clear all search history</button></div>
     <button class="primary-action" id="installBtn">Install Dax Browser</button>
     <button class="secondary-action" id="closeModalBottom">Maybe later</button>
-    <p class="modal-note">If Dax Browser doesn't appear in Android's browser list, it needs a native Android app version to become a true default browser.</p>
+    <p class="modal-note" id="installGuideNote">If Dax Browser doesn't appear in Android's browser list, it needs a native Android app version to become a true default browser.</p>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
