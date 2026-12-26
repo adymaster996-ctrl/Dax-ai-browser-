@@ -52,24 +52,24 @@
           <p class="start-subtitle">A faster way to explore the web.</p>
           <form class="hero-search" id="homeSearchForm">
             <span>⌕</span><input id="homeSearchInput" placeholder="Search the web with Dax Search..." autocomplete="off">
-            <span class="dax-search-label">DAX SEARCH</span>
+            <select id="searchEngine" aria-label="Search engine"><option value="google">Google</option><option value="duck">DuckDuckGo</option><option value="bing">Bing</option></select>
             <button type="submit">Search</button>
           </form>
           <div class="speed-dial-heading"><span>Speed Dial</span><button id="editSpeedDial">＋ Add shortcut</button></div>
           <div class="speed-dial" id="speedDial">
-            
+            <a class="speed-tile" href="https://www.google.com" target="_blank" rel="noopener"><span class="tile-icon google">G</span><span>Google</span></a>
             <a class="speed-tile" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="tile-icon youtube">▶</span><span>YouTube</span></a>
             <a class="speed-tile" href="https://www.wikipedia.org" target="_blank" rel="noopener"><span class="tile-icon wiki">W</span><span>Wikipedia</span></a>
             <a class="speed-tile" href="https://www.gmail.com" target="_blank" rel="noopener"><span class="tile-icon gmail">M</span><span>Gmail</span></a>
             <a class="speed-tile" href="https://www.bing.com" target="_blank" rel="noopener"><span class="tile-icon bing">b</span><span>Bing</span></a>
             <a class="speed-tile" href="https://www.github.com" target="_blank" rel="noopener"><span class="tile-icon github">⌘</span><span>GitHub</span></a>
           </div>
-          <div class="start-footer"><span>DA X BROWSER</span><span>Dax Search uses an independent search provider, not Google.</span></div>
+          <div class="start-footer"><span>DA X BROWSER</span><span>Google is the default search engine. Choose another provider if you prefer.</span></div>
         </div>
       </section>
       <section class="library-page" id="libraryPage" hidden>
         <div class="library-heading"><div class="library-symbol" id="librarySymbol">☆</div><div><h2 id="libraryTitle">Bookmarks</h2><p id="librarySubtitle">Your saved pages</p></div></div>
-        <div id="libraryItems" class="library-items"></div>
+        <div class="library-actions" id="libraryActions" hidden><button type="button" id="clearHistoryBtn">Clear browsing history</button></div><div id="libraryItems" class="library-items"></div>
       </section>
       <section class="browser-empty" id="emptyPage" hidden><div class="empty-icon">◎</div><h2>This tab is closed</h2><button id="restoreTab">Open a new tab</button></section>
     </main>
