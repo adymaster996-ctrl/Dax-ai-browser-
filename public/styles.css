@@ -14,3 +14,7 @@ body.incognito-mode .browser-tab{background:#211c2c;border-color:#69528a}body.in
 body.light .browser-tab,body.light .address-form,body.light .home-search,body.light .site-shortcuts b{background:#fff;border-color:#e3d9ef;color:#312640}body.light .address-form input,body.light .home-search input{color:#261d35}
 
 .browser-brand-note{margin-top:28px;color:#9d8bbd;font-size:10px;font-weight:700;letter-spacing:2px;text-align:center}body.light .browser-brand-note{color:#78688f}
+
+/* Opera-inspired browser polish and saved-page panels */
+.saved-list{display:grid;gap:10px;margin-top:24px}.saved-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);background:var(--panel);border-radius:13px}.saved-row a{color:var(--text);font-size:13px;text-decoration:none;overflow-wrap:anywhere}.saved-row small{font-size:10px;color:var(--muted);white-space:nowrap}.saved-row button,.clear-history{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:9px;padding:8px 11px;font-size:11px;cursor:pointer}.clear-history{margin-top:18px}.side-link{width:100%}.browser-toolbar .incognito-btn:disabled{opacity:.4;cursor:not-allowed}
+body.light .saved-row{background:#fff;border-color:#e3d9ef}body.light .saved-row a{color:#261d35}
