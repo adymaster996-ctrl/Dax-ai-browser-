@@ -11,8 +11,6 @@
   <aside class="opera-sidebar" id="sidebar">
     <a class="opera-brand" href="#" aria-label="Dax Browser home"><span class="brand-mark">D</span></a>
     <button class="rail-btn active" id="homeNav" title="Start page" aria-label="Start page">⌂</button>
-    <button class="rail-btn" id="bookmarksNav" title="Bookmarks" aria-label="Bookmarks">☆</button>
-    <button class="rail-btn" id="historyNav" title="History" aria-label="History">◷</button>
     <div class="rail-spacer"></div>
     <button class="rail-btn ai-rail" id="aiToggle" title="Dax AI" aria-label="Open Dax AI">✦</button>
     <button class="rail-btn" id="installNav" title="Install Dax Browser" aria-label="Install Dax Browser">⇩</button>
@@ -40,8 +38,7 @@
         <button class="address-clear" type="button" id="clearAddress" aria-label="Clear address">×</button>
         <button class="go-btn" type="submit">Go</button>
       </form>
-      <button class="nav-action" id="bookmarkCurrent" title="Bookmark this page">☆</button>
-      <button class="nav-action private-button" id="privateBtn" title="Toggle private mode" aria-label="Toggle private mode" aria-pressed="false">◉</button>
+      <button class="nav-action private-button" id="privateBtn" title="Toggle Incognito session" aria-label="Toggle Incognito session" aria-pressed="false">◉</button>
     </div>
 
     <main class="browser-stage">
@@ -66,10 +63,6 @@
           </div>
           <div class="start-footer"><span>DA X BROWSER</span><span>Google is the default search engine. Choose another provider if you prefer.</span></div>
         </div>
-      </section>
-      <section class="library-page" id="libraryPage" hidden>
-        <div class="library-heading"><div class="library-symbol" id="librarySymbol">☆</div><div><h2 id="libraryTitle">Bookmarks</h2><p id="librarySubtitle">Your saved pages</p></div></div>
-        <div class="library-actions" id="libraryActions" hidden><button type="button" id="clearHistoryBtn">Clear browsing history</button></div><div id="libraryItems" class="library-items"></div>
       </section>
       <section class="browser-empty" id="emptyPage" hidden><div class="empty-icon">◎</div><h2>This tab is closed</h2><button id="restoreTab">Open a new tab</button></section>
     </main>
