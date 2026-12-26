@@ -1,41 +1,49 @@
 const $=id=>document.getElementById(id);
-const views={chat:$("chatView"),browser:$("browserView"),tools:$("toolsView"),saved:$("savedView"),history:$("historyView")};
-let historyChats=[];
-let privateMode=false;
-let selectedProvider="dax";
-let tabs=[{label:"New tab",url:""}],activeTab=0;
-let saved=readStore("daxSaved",[]),visited=readStore("daxVisited",[]);
-function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch{return fallback}}
-function persist(){if(!privateMode){localStorage.setItem("daxSaved",JSON.stringify(saved));localStorage.setItem("daxVisited",JSON.stringify(visited))}}
-function showView(name){Object.entries(views).forEach(([key,node])=>node.hidden=key!==name);document.querySelectorAll(".side-link").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("topTitle").textContent=({chat:"AI Chat",browser:"Dax Browser",tools:"Tools",saved:"Bookmarks",history:"History"})[name];$("sidebar").classList.remove("open");$("scrim").classList.remove("show");if(name==="saved")renderSaved();if(name==="history")renderHistory()}
-function addMessage(role,text){const row=document.createElement("div");row.className="message "+role;const avatar=document.createElement("div");avatar.className="message-avatar";avatar.textContent=role==="user"?"Y":"D";const content=document.createElement("div");content.className="message-content";content.textContent=text;row.append(avatar,content);$("messages").append(row);row.scrollIntoView({behavior:"smooth",block:"end"});return content}
-function updateRecent(title){historyChats.unshift(title.slice(0,42));historyChats=historyChats.slice(0,8);$("recentChats").innerHTML="";historyChats.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>newChat();$("recentChats").append(b)})}
-function newChat(){$("messages").innerHTML="";$("welcome").hidden=false;$("promptInput").value="";showView("chat");$("promptInput").focus()}
-async function ask(text){const question=text.trim();if(!question)return;showView("chat");$("welcome").hidden=true;addMessage("user",question);updateRecent(question);const loading=addMessage("assistant","Dax is thinking…");$("sendBtn").disabled=true;try{const response=await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,provider:selectedProvider})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Dax couldn't answer right now.");loading.textContent=data.answer||"I didn't receive a text response."}catch(error){loading.textContent=error.message||"Couldn't connect to Dax. Please try again."}finally{$("sendBtn").disabled=false;$("promptInput").focus()}}
-$("chatForm").addEventListener("submit",e=>{e.preventDefault();const value=$("promptInput").value;$("promptInput").value="";$("promptInput").style.height="auto";ask(value)});
-$("promptInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,140)+"px"});
-$("promptInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit()}});
-$("newChat").onclick=newChat;
-$("aiProvider").addEventListener("change",e=>{selectedProvider=e.target.value;$("poweredLabel").textContent=selectedProvider==="gemini"?"Gemini mode · Uses the configured Gemini connection":"Dax assistant · Uses the configured Gemini connection";});
-document.querySelectorAll(".side-link").forEach(b=>b.onclick=()=>showView(b.dataset.view));
-document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>ask(b.dataset.prompt));
-document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{showView("chat");$("welcome").hidden=false;$("promptInput").value=b.dataset.tool;$("promptInput").focus()});
-function destinationFor(raw){const value=raw.trim();if(!value)return"";if(/^https?:\/\//i.test(value))return value;if(/^(localhost|[\w-]+\.)+[a-z]{2,}([/:?#].*)?$/i.test(value)&&!value.includes(" "))return"https://"+value;return"https://duckduckgo.com/?q="+encodeURIComponent(value)}
-function openWebAddress(raw){const value=raw.trim(),destination=destinationFor(value);if(!destination)return;const label=value.length>28?value.slice(0,28)+"…":value;tabs[activeTab]={label,url:destination};$("tabName").textContent=label;$("addressInput").value=destination;$("browserHome").hidden=false;$("browserEmpty").hidden=true;if(!privateMode){visited.unshift({label,url:destination,at:Date.now()});visited=visited.slice(0,80);persist()}window.open(destination,"_blank","noopener,noreferrer")}
-function newBrowserTab(){tabs.push({label:"New tab",url:""});activeTab=tabs.length-1;$("tabName").textContent="New tab";$("addressInput").value="";$("homeSearchInput").value="";$("browserHome").hidden=false;$("browserEmpty").hidden=true;$("privateBadge").hidden=!privateMode;$("addressInput").focus()}
-function renderSaved(){const host=$("savedList");host.innerHTML="";if(!saved.length){host.innerHTML='<p class="muted">No bookmarks yet. Open a website and tap ☆ Save.</p>';return}saved.forEach((item,i)=>{const row=document.createElement("div");row.className="saved-row";const link=document.createElement("a");link.href=item.url;link.target="_blank";link.rel="noopener";link.textContent=item.label;const del=document.createElement("button");del.textContent="Remove";del.onclick=()=>{saved.splice(i,1);persist();renderSaved()};row.append(link,del);host.append(row)})}
-function renderHistory(){const host=$("historyList");host.innerHTML="";if(!visited.length){host.innerHTML='<p class="muted">No recent activity saved.</p>';return}visited.forEach(item=>{const row=document.createElement("div");row.className="saved-row";const link=document.createElement("a");link.href=item.url;link.target="_blank";link.rel="noopener";link.textContent=item.label;const date=document.createElement("small");date.textContent=new Date(item.at).toLocaleString();row.append(link,date);host.append(row)})}
-$("addressForm").addEventListener("submit",e=>{e.preventDefault();openWebAddress($("addressInput").value)});
-$("homeSearchForm").addEventListener("submit",e=>{e.preventDefault();openWebAddress($("homeSearchInput").value)});
-$("newTab").onclick=newBrowserTab;
-$("closeTab").onclick=()=>{if(tabs.length>1){tabs.splice(activeTab,1);activeTab=Math.max(0,activeTab-1);$("tabName").textContent=tabs[activeTab].label;$("addressInput").value=tabs[activeTab].url}else{$("browserHome").hidden=true;$("browserEmpty").hidden=false}};
-$("restoreTab").onclick=newBrowserTab;
-$("reloadBtn").onclick=()=>{const url=tabs[activeTab]?.url;if(url)window.open(url,"_blank","noopener,noreferrer");else newBrowserTab()};
-$("backBtn").onclick=()=>history.back();$("forwardBtn").onclick=()=>history.forward();
-$("saveSiteBtn").onclick=()=>{const item=tabs[activeTab];if(!item?.url)return; if(saved.some(x=>x.url===item.url))return; saved.unshift(item);persist();$("saveSiteBtn").textContent="★ Saved";};
-$("incognitoBtn").onclick=()=>{privateMode=!privateMode;$("incognitoBtn").setAttribute("aria-pressed",String(privateMode));$("incognitoBtn").classList.toggle("active",privateMode);$("privateBadge").hidden=!privateMode;$("privateNotice").hidden=!privateMode;document.body.classList.toggle("incognito-mode",privateMode);if(privateMode){$("tabName").textContent="Incognito tab";$("addressInput").value="";$("homeSearchInput").value="";$("saveSiteBtn").disabled=true}else{$("tabName").textContent=tabs[activeTab]?.label||"New tab";$("saveSiteBtn").disabled=false}};
-$("clearHistory").onclick=()=>{visited=[];persist();renderHistory()};
-$("menuBtn").onclick=()=>{$("sidebar").classList.toggle("open");$("scrim").classList.toggle("show")};
-$("scrim").onclick=()=>{$("sidebar").classList.remove("open");$("scrim").classList.remove("show")};
-$("themeBtn").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("daxTheme",document.body.classList.contains("light")?"light":"dark")};
-if(localStorage.getItem("daxTheme")==="light")document.body.classList.add("light");
+const STORE={bookmarks:"daxOperaBookmarks",history:"daxOperaHistory",engine:"daxSearchEngine"};
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(f))}catch{return f}};
+let bookmarks=read(STORE.bookmarks,[]),visits=read(STORE.history,[]);
+let tabs=[{title:"Start Page",url:"",kind:"start"}],active=0,privateMode=false,provider="dax",installPrompt=null;
+const views={start:$("startPage"),library:$("libraryPage"),empty:$("emptyPage")};
+function save(){if(!privateMode){localStorage.setItem(STORE.bookmarks,JSON.stringify(bookmarks));localStorage.setItem(STORE.history,JSON.stringify(visits))}}
+function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2800)}
+function showStage(which){Object.entries(views).forEach(([k,v])=>v.hidden=k!==which)}
+function renderTabs(){
+ const host=$("tabs");host.innerHTML="";
+ tabs.forEach((tab,i)=>{const b=document.createElement("button");b.className="tab"+(i===active?" active":"");b.dataset.tab=i;const icon=document.createElement("span");icon.className="tab-favicon";icon.textContent=tab.kind==="start"?"D":"◉";const title=document.createElement("span");title.className="tab-title";title.textContent=tab.title;const close=document.createElement("span");close.className="tab-close";close.textContent="×";close.onclick=e=>{e.stopPropagation();closeTab(i)};b.append(icon,title,close);b.onclick=()=>switchTab(i);host.append(b)});
+}
+function switchTab(i){active=i;renderTabs();const t=tabs[active];$("addressInput").value=t.url;showStage(t.kind==="start"?"start":t.kind==="library"?"library":"empty");}
+function newTab(){tabs.push({title:"Start Page",url:"",kind:"start"});active=tabs.length-1;renderTabs();switchTab(active);$("homeSearchInput").focus()}
+function closeTab(i){if(tabs.length===1){tabs[0]={title:"Start Page",url:"",kind:"start"};active=0}else{tabs.splice(i,1);active=Math.max(0,Math.min(active,tabs.length-1))}switchTab(active)}
+function normalize(raw){const v=raw.trim();if(!v)return"";if(/^https?:\/\//i.test(v))return v;if(/^(localhost|[\w-]+\.)+[a-z]{2,}([/:?#].*)?$/i.test(v)&&!v.includes(" "))return"https://"+v;const engine=$("searchEngine").value||localStorage.getItem(STORE.engine)||"duck";const base=engine==="google"?"https://www.google.com/search?q=":engine==="bing"?"https://www.bing.com/search?q=":"https://duckduckgo.com/?q=";return base+encodeURIComponent(v)}
+function navigate(raw){const url=normalize(raw);if(!url)return;const label=raw.trim().replace(/^https?:\/\//,"").slice(0,32)||"Website";tabs[active]={title:label,url,kind:"site"};renderTabs();$("addressInput").value=url;showStage("empty");if(!privateMode){visits.unshift({title:label,url,at:Date.now()});visits=visits.slice(0,100);save()}window.open(url,"_blank","noopener,noreferrer");toast("Opened in your device browser")}
+$("addressForm").onsubmit=e=>{e.preventDefault();navigate($("addressInput").value)};
+$("homeSearchForm").onsubmit=e=>{e.preventDefault();navigate($("homeSearchInput").value)};
+$("clearAddress").onclick=()=>{$("addressInput").value="";$("addressInput").focus()};
+$("newTab").onclick=newTab;$("restoreTab").onclick=newTab;
+$("backBtn").onclick=()=>toast("Back navigation is handled by the page opened in your device browser.");
+$("forwardBtn").onclick=()=>toast("Forward navigation is handled by the page opened in your device browser.");
+$("reloadBtn").onclick=()=>{const t=tabs[active];if(t.url)window.open(t.url,"_blank","noopener,noreferrer");else toast("Start page is ready.")};
+$("privateBtn").onclick=()=>{privateMode=!privateMode;$("privateBtn").classList.toggle("selected",privateMode);$("privateBtn").setAttribute("aria-pressed",String(privateMode));toast(privateMode?"Private mode on: Dax won't save new history.":"Private mode off.")};
+function openLibrary(type){$("librarySymbol").textContent=type==="bookmarks"?"☆":"◷";$("libraryTitle").textContent=type==="bookmarks"?"Bookmarks":"History";$("librarySubtitle").textContent=type==="bookmarks"?"Pages you've saved":"Pages you've recently opened";renderLibrary(type);tabs[active]={title:type==="bookmarks"?"Bookmarks":"History",url:"",kind:"library"};renderTabs();showStage("library")}
+function renderLibrary(type){const host=$("libraryItems");host.innerHTML="";const items=type==="bookmarks"?bookmarks:visits;if(!items.length){const p=document.createElement("p");p.className="empty-library";p.textContent=type==="bookmarks"?"No bookmarks yet. Tap ☆ when you open a website.":"No browsing history saved.";host.append(p);return}items.forEach((item,i)=>{const row=document.createElement("div");row.className="library-item";const main=document.createElement("button");main.className="library-open";main.textContent=item.title||item.url;main.onclick=()=>{tabs[active]={title:item.title||"Website",url:item.url,kind:"site"};renderTabs();$("addressInput").value=item.url;showStage("empty");window.open(item.url,"_blank","noopener,noreferrer")};row.append(main);if(type==="bookmarks"){const remove=document.createElement("button");remove.className="remove-item";remove.textContent="Remove";remove.onclick=()=>{bookmarks.splice(i,1);save();renderLibrary(type)};row.append(remove)}else{const date=document.createElement("small");date.textContent=new Date(item.at).toLocaleString();row.append(date)}host.append(row)})}
+$("bookmarksNav").onclick=()=>openLibrary("bookmarks");$("historyNav").onclick=()=>openLibrary("history");$("homeNav").onclick=()=>{tabs[active]={title:"Start Page",url:"",kind:"start"};renderTabs();$("addressInput").value="";showStage("start")};
+$("bookmarkCurrent").onclick=()=>{const t=tabs[active];if(!t.url)return toast("Open a website first.");if(bookmarks.some(x=>x.url===t.url))return toast("Already bookmarked.");bookmarks.unshift({title:t.title,url:t.url});save();$("bookmarkCurrent").classList.add("selected");toast("Bookmark saved")};
+document.querySelectorAll(".speed-tile").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();navigate(a.href)}));
+$("editSpeedDial").onclick=()=>{const name=prompt("Website name (for example, News):");if(!name)return;const raw=prompt("Website address:");if(!raw)return;const url=normalize(raw);const a=document.createElement("a");a.className="speed-tile";a.href=url;a.target="_blank";a.rel="noopener";const icon=document.createElement("span");icon.className="tile-icon custom";icon.textContent=name.trim().slice(0,1).toUpperCase();const label=document.createElement("span");label.textContent=name.trim();a.append(icon,label);a.onclick=e=>{e.preventDefault();navigate(url)};$("speedDial").append(a);});
+function toggleAI(open){$("aiPanel").classList.toggle("open",open)}
+$("aiToggle").onclick=()=>toggleAI(!$("aiPanel").classList.contains("open"));$("aiTopBtn").onclick=()=>toggleAI(true);$("closeAI").onclick=()=>toggleAI(false);
+$("aiProvider").onchange=e=>{provider=e.target.value;$("aiStatus").textContent=provider==="gemini"?"Gemini selected · Uses the configured Gemini connection.":"Dax selected · Uses the configured Gemini connection."};
+function addAIMessage(role,text){const row=document.createElement("div");row.className="ai-message "+role;const bubble=document.createElement("div");bubble.className="ai-bubble";bubble.textContent=text;row.append(bubble);$("aiMessages").append(row);row.scrollIntoView({block:"end",behavior:"smooth"});return bubble}
+$("aiForm").onsubmit=async e=>{e.preventDefault();const question=$("aiPrompt").value.trim();if(!question)return;$("aiPrompt").value="";const welcome=$("aiMessages").querySelector(".ai-welcome");if(welcome)welcome.remove();addAIMessage("user",question);const pending=addAIMessage("assistant","Thinking…");$("aiSend").disabled=true;try{const r=await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,provider})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Assistant unavailable.");pending.textContent=data.answer||"No answer received."}catch(err){pending.textContent=err.message||"Could not connect to the assistant."}finally{$("aiSend").disabled=false}};
+$("mainBrowserBtn").onclick=()=>openDefaultGuide();$("settingsNav").onclick=()=>openDefaultGuide();$("menuBtn").onclick=()=>openDefaultGuide();
+function openDefaultGuide(){$("modalBackdrop").hidden=false}
+function closeModal(){$("modalBackdrop").hidden=true}
+$("modalClose").onclick=closeModal;$("closeModalBottom").onclick=closeModal;$("modalBackdrop").onclick=e=>{if(e.target===$("modalBackdrop"))closeModal()};
+function install(){if(installPrompt){installPrompt.prompt();installPrompt.userChoice.then(choice=>{if(choice.outcome==="accepted")toast("Dax Browser installation started.");installPrompt=null;updateInstallButtons()})}else{toast("In Chrome on Android, open ⋮ and choose Install app or Add to Home screen.")}}
+function updateInstallButtons(){const ready=!!installPrompt;$("installNav").classList.toggle("ready",ready);$("installBtn").textContent=ready?"Install Dax Browser":"How to install"}
+$("installNav").onclick=install;$("installBtn").onclick=install;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;updateInstallButtons()});
+window.addEventListener("appinstalled",()=>{installPrompt=null;updateInstallButtons();toast("Dax Browser installed.")});
+$("searchEngine").value=localStorage.getItem(STORE.engine)||"duck";$("searchEngine").onchange=e=>localStorage.setItem(STORE.engine,e.target.value);
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+renderTabs();showStage("start");
