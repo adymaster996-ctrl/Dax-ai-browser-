@@ -21,7 +21,7 @@
  <div class="sidebar-bottom"><div class="profile"><div class="avatar">D</div><div><b>Dax Browser</b><small>Web browser</small></div><button id="themeBtn" title="Toggle theme">◐</button></div></div>
 </aside>
 <div class="main-area">
-<header class="topbar"><button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button><div class="top-title" id="topTitle">AI Chat</div><div class="top-right"><span class="online-dot"></span><span> Dax is ready</span></div></header>
+<header class="topbar"><button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button><div class="top-title" id="topTitle">AI Chat</div><div class="top-right"><label class="provider-label" for="aiProvider">AI</label><select id="aiProvider" class="provider-select" aria-label="Choose AI assistant"><option value="dax">Dax</option><option value="gemini">Gemini</option></select><span class="online-dot"></span><span> Ready</span></div></header>
 <main id="mainContent">
 <section id="chatView" class="view chat-view">
  <div class="welcome" id="welcome"><div class="hero-mark">✦</div><div class="eyebrow">YOUR PERSONAL AI</div><h1>What can I help<br><span>you with?</span></h1><p>Ask anything, explore ideas, or get things done with Dax.</p>
@@ -29,7 +29,7 @@
  </div>
  <div id="messages" class="messages" aria-live="polite"></div>
  <form id="chatForm" class="composer"><textarea id="promptInput" rows="1" placeholder="Message Dax..." aria-label="Message Dax"></textarea><div class="composer-bottom"><span class="composer-hint">Dax can make mistakes. Check important information.</span><button id="sendBtn" type="submit" aria-label="Send message">↑</button></div></form>
- <div class="powered">Powered by Gemini · Dax AI</div>
+ <div class="powered" id="poweredLabel">Dax assistant · Uses the configured Gemini connection</div>
 </section>
 <section id="browserView" class="view browser-view" hidden>
  <div class="browser-tabs"><div class="browser-tab active"><span class="tab-dot"></span><span id="tabName">New tab</span><button id="closeTab" aria-label="Close tab">×</button></div><button class="add-tab" id="newTab" aria-label="New tab">＋</button><span class="private-badge" id="privateBadge" hidden>INCOGNITO</span></div>
