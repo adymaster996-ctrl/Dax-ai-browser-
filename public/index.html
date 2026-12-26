@@ -81,6 +81,8 @@
     <div class="ai-context">Ask Dax about anything. It cannot automatically read the page you're visiting.</div>
     <div class="ai-messages" id="aiMessages"><div class="ai-welcome"><span>✦</span><b>What are we exploring?</b><p>Ask a question, get an explanation, or brainstorm an idea.</p></div></div>
     <form class="ai-composer" id="aiForm"><textarea id="aiPrompt" rows="2" placeholder="Ask Dax anything..."></textarea><button type="submit" id="aiSend">↑</button></form>
+    <button class="offline-tools-toggle" id="offlineToolsToggle" type="button">▤ Offline tools <span>3 tools</span></button>
+    <section class="offline-tools" id="offlineTools" hidden><div class="offline-tools-title"><strong>Offline tools</strong><button id="closeOfflineTools" type="button" aria-label="Close offline tools">×</button></div><div class="offline-tool-tabs"><button type="button" data-offline-tool="encyclopedia" class="selected">Encyclopedia</button><button type="button" data-offline-tool="answers">Sentence answers</button><button type="button" data-offline-tool="notes">Notes</button></div><div class="offline-tool-content" id="offlineToolContent"><form id="offlineEncyclopediaForm"><input id="offlineEncyclopediaQuery" placeholder="Search offline topics or words"><button type="submit">Search</button></form><div id="offlineEncyclopediaResult" class="offline-tool-result">Search the starter offline reference library.</div></div></section>
     <div class="ai-disclaimer" id="aiStatus">Uses the Gemini connection configured for this browser.</div>
   </aside>
 </div>
